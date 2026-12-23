@@ -71,20 +71,30 @@ impl PluginRunner {
     /// resulting `.wasm`. Build invalidation is delegated to cargo.
     pub fn build_and_load(manifest_dir: impl AsRef<Path>) -> Result<Self, HarnessError> {
         let manifest_dir = manifest_dir.as_ref();
-        build(manifest_dir)?;
-        let wasm = locate_artifact(manifest_dir)?;
-        Self::load(wasm)
+        let bytes = {
+            // `cargo build` replaces the `.wasm` even when it is up to date, so
+            // the file is missing for a moment. Test processes run in parallel:
+            // hold a lock on the manifest until the bytes are read.
+            let manifest = std::fs::File::open(manifest_dir.join("Cargo.toml"))?;
+            manifest.lock()?;
+            build(manifest_dir)?;
+            std::fs::read(locate_artifact(manifest_dir)?)?
+        };
+        Self::from_bytes(&bytes)
     }
 
     /// Load an already-built `.wasm`. The harness inspects the component's
     /// exports and chooses transformer vs generator automatically.
     pub fn load(wasm_path: impl AsRef<Path>) -> Result<Self, HarnessError> {
-        let bytes = std::fs::read(wasm_path.as_ref())?;
+        Self::from_bytes(&std::fs::read(wasm_path.as_ref())?)
+    }
+
+    fn from_bytes(bytes: &[u8]) -> Result<Self, HarnessError> {
         let engine = Engine::new().map_err(|e| HarnessError::Engine(e.to_string()))?;
-        match Plugin::load_transformer(&engine, &bytes) {
+        match Plugin::load_transformer(&engine, bytes) {
             Ok(p) => Ok(Self { engine, plugin: p }),
             Err(_) => {
-                let p = Plugin::load_generator(&engine, &bytes)
+                let p = Plugin::load_generator(&engine, bytes)
                     .map_err(|e| HarnessError::Load(e.to_string()))?;
                 Ok(Self { engine, plugin: p })
             }
