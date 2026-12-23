@@ -38,6 +38,11 @@ impl Ptr {
         self.buf.as_str()
     }
 
+    /// `true` at the root of a document.
+    pub fn is_root(&self) -> bool {
+        self.buf.as_str().is_empty()
+    }
+
     /// Snapshot the current pointer as a [`forge_ir::SpecLocation`].
     pub fn loc(&self, file: Option<&str>) -> forge_ir::SpecLocation {
         forge_ir::SpecLocation {

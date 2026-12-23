@@ -64,6 +64,7 @@ interface types {
         tags: list<tag>,                     // sorted by name
         json-schema-dialect: option<string>, // 3.1+ declared JSON Schema dialect URL
         self-url: option<string>,            // 3.2 `$self` document base URI
+        root-type: option<type-ref>,         // root of a JSON Schema input; none for OpenAPI
         values: list<value>,                 // pool of every Value referenced from elsewhere
     }
 

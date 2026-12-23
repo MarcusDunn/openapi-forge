@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/event.schema.json",
+  "type": "object",
+  "required": ["id", "body"],
+  "properties": {
+    "id": { "type": "string" },
+    "body": { "oneOf": [{ "$ref": "#/$defs/Created" }, { "$ref": "#/$defs/Deleted" }] },
+    "cause": { "$ref": "#" },
+    "address": { "$ref": "address.json" },
+    "city": { "$ref": "address.json#/$defs/City" },
+    "extra": true
+  },
+  "$defs": {
+    "Created": {
+      "allOf": [
+        { "$ref": "#/$defs/Tracked" },
+        { "type": "object", "required": ["type"], "properties": { "type": { "const": "created" } } }
+      ]
+    },
+    "Deleted": {
+      "type": "object",
+      "required": ["type"],
+      "properties": { "type": { "const": "deleted" }, "by": { "$ref": "#/$defs/Alias" } }
+    },
+    "Alias": { "$ref": "#/$defs/User" },
+    "User": { "type": "object", "properties": { "name": { "type": "string" } } },
+    "Tracked": { "type": "object", "properties": { "at": { "type": "string", "format": "date-time" } } },
+    "Unused": { "type": "integer" }
+  }
+}

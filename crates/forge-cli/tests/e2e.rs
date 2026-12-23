@@ -724,3 +724,48 @@ post_generate = [{{ cmd = ["sh", "-c", "printf '%s\n%s\n' \"$FORGE_OUT_DIR\" \"$
         project.canonicalize().unwrap()
     );
 }
+
+/// Issue #212: `[input] json-schema` accepts a plain JSON Schema document,
+/// and `name` names the root type.
+#[test]
+fn json_schema_input_generates_types() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path();
+    std::fs::write(
+        project.join("event.schema.json"),
+        r##"{"type":"object","properties":{"by":{"$ref":"#/$defs/User"}},
+            "$defs":{"User":{"type":"object","properties":{"name":{"type":"string"}}}}}"##,
+    )
+    .unwrap();
+    std::fs::write(
+        project.join("forge.toml"),
+        format!(
+            r#"
+[input]
+json-schema = "event.schema.json"
+name = "Message"
+
+[[transformers]]
+wasm = "{}"
+
+[generator]
+wasm = "{}"
+
+[output]
+dir = "out"
+"#,
+            plugin_artifact("transformer_noop").display(),
+            plugin_artifact("generator_debug_dump").display(),
+        ),
+    )
+    .unwrap();
+    Command::cargo_bin("forge")
+        .unwrap()
+        .arg("generate")
+        .arg(project)
+        .assert()
+        .success();
+    let dump = std::fs::read_to_string(project.join("out/ir.txt")).unwrap();
+    assert!(dump.contains("Message"), "{dump}");
+    assert!(dump.contains("User"), "{dump}");
+}

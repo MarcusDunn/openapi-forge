@@ -1277,6 +1277,7 @@ macro_rules! __impl_world_shared {
                 tags: i.tags.into_iter().map(tag_to).collect(),
                 json_schema_dialect: i.json_schema_dialect,
                 self_url: i.self_url,
+                root_type: i.root_type,
                 values: i.values.into_iter().map(value_to).collect(),
             }
         }
@@ -1297,6 +1298,7 @@ macro_rules! __impl_world_shared {
                 tags: i.tags.into_iter().map(tag_from).collect(),
                 json_schema_dialect: i.json_schema_dialect,
                 self_url: i.self_url,
+                root_type: i.root_type,
                 values: i.values.into_iter().map(value_from).collect(),
             }
         }

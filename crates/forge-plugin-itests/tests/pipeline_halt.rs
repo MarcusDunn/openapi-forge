@@ -62,6 +62,7 @@ fn ir(ops: Vec<Operation>) -> Ir {
         tags: vec![],
         json_schema_dialect: None,
         self_url: None,
+        root_type: None,
         values: vec![],
     }
 }

@@ -140,6 +140,13 @@ struct Pipeline {
 enum Input {
     /// Parse an OpenAPI 3.0 JSON document through `forge-parser`.
     Spec { spec: PathBuf },
+    /// Parse a plain JSON Schema document (draft 2020-12). `name` is the name
+    /// of the root type; the default is the `title` or the file name.
+    JsonSchema {
+        #[serde(rename = "json-schema")]
+        json_schema: PathBuf,
+        name: Option<String>,
+    },
     /// Load a canonical `forge_ir::Ir` JSON directly. Bypasses the parser
     /// — useful when iterating on transformers/generators without a real
     /// spec.
@@ -834,6 +841,20 @@ fn build_engine() -> Result<Engine, CliError> {
     Engine::new().map_err(|e| CliError::Engine(e.to_string()))
 }
 
+/// Print the diagnostics of a parse. Return the IR if none is an error.
+fn checked_ir(out: forge_parser::ParseOutput) -> Result<forge_ir::Ir, CliError> {
+    print_diagnostics(&out.diagnostics);
+    let errs = out
+        .diagnostics
+        .iter()
+        .filter(|d| d.severity == forge_ir::Severity::Error)
+        .count();
+    if errs > 0 {
+        return Err(CliError::ParseDiagnostics { count: errs });
+    }
+    out.spec.ok_or(CliError::ParseDiagnostics { count: 1 })
+}
+
 /// Load the IR for the configured `[input]`, branching on whether the
 /// project asks for a parsed spec or raw IR JSON.
 fn load_ir(project: &Path, input: &Input) -> Result<forge_ir::Ir, CliError> {
@@ -846,18 +867,14 @@ fn load_ir(project: &Path, input: &Input) -> Result<forge_ir::Ir, CliError> {
             // `parse_str_with_file` rejects external $refs outright;
             // using it here would regress split-document support shipped
             // in #56.
-            let out = forge_parser::parse_path(&spec_path)?;
-            print_diagnostics(&out.diagnostics);
-            let errs = out
-                .diagnostics
-                .iter()
-                .filter(|d| d.severity == forge_ir::Severity::Error)
-                .count();
-            if errs > 0 {
-                return Err(CliError::ParseDiagnostics { count: errs });
-            }
-            out.spec
-                .ok_or(CliError::ParseDiagnostics { count: errs.max(1) })
+            checked_ir(forge_parser::parse_path(&spec_path)?)
+        }
+        Input::JsonSchema { json_schema, name } => {
+            let path = project.join(json_schema);
+            checked_ir(forge_parser::parse_json_schema_path(
+                &path,
+                name.as_deref(),
+            )?)
         }
         Input::Ir { ir } => {
             let ir_path = project.join(ir);

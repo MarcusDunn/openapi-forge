@@ -1,4 +1,4 @@
-//! OpenAPI 3.0 JSON → `forge_ir::Ir`.
+//! OpenAPI 3.x JSON, or plain JSON Schema → `forge_ir::Ir`.
 //!
 //! Stage 3 supports a deliberately narrow subset of OpenAPI 3.0.x. See
 //! `docs/parser-coverage.md` for the precise list. Anything outside the
@@ -24,6 +24,7 @@ mod ctx;
 mod diag;
 pub mod external;
 mod finalize;
+mod json_schema;
 mod normalize;
 mod operations;
 mod pointer;
@@ -84,6 +85,57 @@ pub fn parse_str_with_file(source: &str, file: Option<&str>) -> Result<ParseOutp
 /// relative to the spec file's parent directory; paths that escape that
 /// root are rejected with `parser/E-EXTERNAL-REF`.
 pub fn parse_path(path: &std::path::Path) -> Result<ParseOutput, ParseError> {
+    let input = read_input(path)?;
+    parse_with_resolver(
+        &input.source,
+        Some(&input.label),
+        Box::new(input.resolver),
+        input.canonical,
+    )
+}
+
+/// Parse a plain JSON Schema document (draft 2020-12). The result has no
+/// operations, and `Ir.root_type` is the type of the document root. `name`
+/// gives that type a name; without it, the name comes from `title`.
+/// External `$ref`s need [`parse_json_schema_path`].
+pub fn parse_json_schema_str(source: &str, name: Option<&str>) -> Result<ParseOutput, ParseError> {
+    json_schema::parse(
+        source,
+        None,
+        Box::new(external::NoExternalResolver),
+        ctx::synthetic_main_path(),
+        name,
+        "Root",
+    )
+}
+
+/// Parse a plain JSON Schema document from a file. As
+/// [`parse_json_schema_str`], but `$ref`s to files in the same directory
+/// (or below it) resolve, and the file name is the last source for the
+/// name of the root type.
+pub fn parse_json_schema_path(
+    path: &std::path::Path,
+    name: Option<&str>,
+) -> Result<ParseOutput, ParseError> {
+    let input = read_input(path)?;
+    json_schema::parse(
+        &input.source,
+        Some(&input.label),
+        Box::new(input.resolver),
+        input.canonical,
+        name,
+        json_schema::stem(&input.label),
+    )
+}
+
+struct InputFile {
+    canonical: std::path::PathBuf,
+    source: String,
+    resolver: external::FileResolver,
+    label: String,
+}
+
+fn read_input(path: &std::path::Path) -> Result<InputFile, ParseError> {
     let canonical = path.canonicalize().map_err(|e| ParseError::Io {
         path: path.display().to_string(),
         message: e.to_string(),
@@ -104,7 +156,12 @@ pub fn parse_path(path: &std::path::Path) -> Result<ParseOutput, ParseError> {
         .and_then(|s| s.to_str())
         .unwrap_or("")
         .to_string();
-    parse_with_resolver(&source, Some(&label), Box::new(resolver), canonical)
+    Ok(InputFile {
+        canonical,
+        source,
+        resolver,
+        label,
+    })
 }
 
 fn parse_with_resolver(
@@ -220,6 +277,7 @@ fn parse_with_resolver(
         tags,
         json_schema_dialect,
         self_url,
+        root_type: None,
         values: std::mem::take(&mut ctx.values).finish(),
     };
     let mut diagnostics = std::mem::take(&mut ctx.diagnostics);

@@ -151,8 +151,11 @@ pub(crate) fn parse_schema(
     ptr: &mut Ptr,
     hint: NameHint,
 ) -> Option<TypeRef> {
+    let any = serde_json::Map::new();
     let map = match value {
         J::Object(m) => m,
+        // The JSON Schema `true` accepts each value, as `{}` does.
+        J::Bool(true) if ctx.is_json_schema => &any,
         _ => {
             ctx.push_diag(diag::err(
                 diag::E_INVALID_TYPE,
@@ -162,6 +165,10 @@ pub(crate) fn parse_schema(
             return None;
         }
     };
+
+    if ctx.is_json_schema && !crate::json_schema::check_keywords(ctx, map, ptr) {
+        return None;
+    }
 
     // 1. $ref short-circuits everything else. The current `hint` is
     //    threaded through so a named-component-with-ref (the
@@ -192,6 +199,9 @@ pub(crate) fn parse_schema(
                     ptr.loc(ctx.file),
                 ));
             }
+        }
+        if ctx.is_json_schema {
+            crate::json_schema::warn_ref_siblings(ctx, map, ptr);
         }
         return ptr.with_token("$ref", |ptr| resolve_ref(ctx, r, ptr, &hint));
     }
@@ -414,7 +424,8 @@ fn resolve_ref(ctx: &mut Ctx, r: &J, ptr: &mut Ptr, hint: &NameHint) -> Option<T
                 .get(&ctx.current_doc)
                 .map(|p| !p.is_empty())
                 .unwrap_or(false);
-            if in_external {
+            // A JSON Schema document also walks its `$defs` on demand.
+            if in_external || ctx.is_json_schema {
                 let canonical = ctx.current_doc.clone();
                 let (_, fragment) = crate::external::split_ref(raw);
                 walk_resolved_schema_at_pointer(ctx, &canonical, fragment, raw, ptr, hint)
@@ -426,7 +437,11 @@ fn resolve_ref(ctx: &mut Ctx, r: &J, ptr: &mut Ptr, hint: &NameHint) -> Option<T
         RefOutcome::UnsupportedLocal => {
             ctx.push_diag(diag::err(
                 diag::E_EXTERNAL_REF,
-                format!("$ref `{raw}` must point into #/components/schemas/"),
+                if ctx.is_json_schema {
+                    format!("$ref `{raw}` must be `#` or `#/$defs/<name>`; `$anchor` and other pointers are not supported")
+                } else {
+                    format!("$ref `{raw}` must point into #/components/schemas/")
+                },
                 ptr.loc(ctx.file),
             ));
             None
@@ -475,6 +490,14 @@ fn walk_external_ref(ctx: &mut Ctx, raw: &str, ptr: &mut Ptr, hint: &NameHint) -
         }
     };
     let canonical = loaded.canonical_path.clone();
+    if ctx.is_json_schema && !crate::json_schema::is_supported_dialect(&loaded.root) {
+        ctx.push_diag(diag::err(
+            diag::E_UNSUPPORTED_VERSION,
+            format!("the file of $ref `{raw}` declares an unsupported `$schema`"),
+            ptr.loc(ctx.file),
+        ));
+        return None;
+    }
     ensure_doc_registered(ctx, &canonical, &loaded.root);
     walk_resolved_schema_at_pointer(ctx, &canonical, fragment, raw, ptr, hint)
 }
@@ -492,7 +515,14 @@ pub(crate) fn walk_resolved_schema_at_pointer(
     ptr: &mut Ptr,
     hint: &NameHint,
 ) -> Option<TypeRef> {
-    let Some(schema_name) = crate::external::fragment_last_token(fragment) else {
+    // A JSON Schema file is often one schema, so its root is a target too.
+    let whole_file = || {
+        let name = canonical.file_name().and_then(|s| s.to_str())?;
+        ctx.is_json_schema
+            .then(|| crate::json_schema::stem(name).to_string())
+    };
+    let Some(schema_name) = crate::external::fragment_last_token(fragment).or_else(whole_file)
+    else {
         ctx.push_diag(diag::err(
             diag::E_EXTERNAL_REF,
             format!("$ref `{raw_for_diag}` has an empty fragment"),
@@ -631,6 +661,14 @@ pub(crate) fn ensure_doc_registered(
     ctx.doc_prefix.insert(canonical.to_path_buf(), prefix);
     let mut idx = crate::refs::RefIndex::default();
     let mut registered_anything = false;
+    if ctx.is_json_schema {
+        idx.register_root("");
+        if let Some(J::Object(defs)) = root.get("$defs") {
+            for name in defs.keys() {
+                idx.register_def(crate::sanitize::ident(name));
+            }
+        }
+    }
     if let Some(serde_json::Value::Object(schemas)) =
         root.get("components").and_then(|c| c.get("schemas"))
     {
