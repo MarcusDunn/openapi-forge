@@ -1,6 +1,6 @@
 [package]
 name = "forge-plugin-sdk"
-version = "1.0.5"
+version = "1.0.6"
 edition = "2021"
 rust-version = "1.83"
 license = "Apache-2.0 OR MIT"
@@ -27,7 +27,7 @@ transformer = []
 generator = []
 
 [dependencies]
-forge-ir = { path = "../forge-ir", version = "1.0.5" }
+forge-ir = { path = "../forge-ir", version = "1.0.6" }
 serde = { version = "1.0", features = ["derive"] }
 # `preserve_order`: `resolve_to_serde` must keep the field order of the IR.
 serde_json = { version = "1.0", features = ["preserve_order"] }

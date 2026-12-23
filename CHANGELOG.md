@@ -8,6 +8,8 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-23
+
 ### Added — a plain JSON Schema document as input (#212) [BREAKING]
 
 `forge` accepts a JSON Schema document (draft 2020-12) without an OpenAPI
