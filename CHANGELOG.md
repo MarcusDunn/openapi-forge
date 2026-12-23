@@ -102,6 +102,13 @@ document. The indices in `Ir.values` can change. If two inline schemas or
 operations compete for one generated name, the suffix can move to the other
 one. A plugin that needs sorted members must sort them.
 
+### Fixed — `PluginRunner::build_and_load` in parallel tests
+
+`cargo build` replaces the `.wasm` of a plugin even when it is up to date.
+A second test process could then fail with "could not locate built .wasm".
+The harness now holds a file lock on the plugin manifest until it has read
+the file.
+
 ## [1.0.4] - 2026-11-24
 
 ### Added — a `content` parameter or header keeps its media type (#174) [BREAKING]
