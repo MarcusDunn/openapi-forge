@@ -13,12 +13,12 @@
         "properties": [],
         "pattern_properties": [
           {
-            "pattern": "^I_",
-            "type": "Patterned_pattern_property__I_"
-          },
-          {
             "pattern": "^S_",
             "type": "Patterned_pattern_property__S_"
+          },
+          {
+            "pattern": "^I_",
+            "type": "Patterned_pattern_property__I_"
           }
         ],
         "additional_properties": {

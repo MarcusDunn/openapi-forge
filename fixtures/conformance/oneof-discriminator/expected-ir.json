@@ -125,14 +125,6 @@
         "def": "object",
         "properties": [
           {
-            "name": "barks",
-            "type": "Dog_property_barks",
-            "required": false,
-            "deprecated": false,
-            "read_only": false,
-            "write_only": false
-          },
-          {
             "name": "kind",
             "type": "Dog_property_kind",
             "required": true,
@@ -144,6 +136,14 @@
             "name": "name",
             "type": "Dog_property_name",
             "required": true,
+            "deprecated": false,
+            "read_only": false,
+            "write_only": false
+          },
+          {
+            "name": "barks",
+            "type": "Dog_property_barks",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false

@@ -276,6 +276,7 @@ every stage that returns IR.
 2. `types` is topologically sorted by reference dependency.
 3. Every `TypeRef` resolves to a `NamedType.id`.
 4. `id`s are unique within `types`.
-5. `Vec<(String, V)>` lists (`extensions`, `mapping`, `headers`, `variables`,
-   `scopes`) preserve declared order — they are *not* required to be sorted by
-   key.
+5. Lists that come from a JSON object (`properties`, `pattern_properties`,
+   `responses`, `content`, `extensions`, `mapping`, `headers`, `variables`,
+   `scopes`, and the `fields` of an object `Value`) preserve declared order —
+   they are *not* required to be sorted by key.

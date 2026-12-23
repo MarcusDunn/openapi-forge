@@ -4055,4 +4055,71 @@ mod tests {
             .collect();
         assert_eq!(warns.len(), 2, "diagnostics: {:?}", out.diagnostics);
     }
+
+    /// Issue #211: the IR keeps the member order of the document.
+    #[test]
+    fn document_order_is_preserved() {
+        let src = r##"{
+            "openapi":"3.1.0",
+            "info":{"title":"t","version":"1"},
+            "paths":{"/x":{"get":{"operationId":"x","responses":{
+                "404":{"description":"no"},
+                "200":{"description":"ok","content":{
+                    "text/plain":{"schema":{"type":"string"}},
+                    "application/json":{"schema":{"type":"string"}}
+                }}
+            }}}},
+            "components":{
+                "schemas":{
+                    "Transfer":{"type":"object","properties":{
+                        "to":{"type":"string"},
+                        "from":{"type":"string"},
+                        "amount":{"type":"string"}
+                    }},
+                    "Signed":{"allOf":[
+                        {"$ref":"#/components/schemas/Transfer"},
+                        {"type":"object","properties":{
+                            "signature":{"type":"string"},
+                            "key":{"type":"string"}
+                        }}
+                    ]}
+                },
+                "securitySchemes":{"o":{"type":"oauth2","flows":{"clientCredentials":{
+                    "tokenUrl":"https://example.com/t",
+                    "scopes":{"write":"w","admin":"a","read":"r"}
+                }}}}
+            }
+        }"##;
+        let ir = parse_str(src).unwrap().spec.unwrap();
+        let props = |id: &str| -> Vec<String> {
+            let t = ir.types.iter().find(|t| t.id == id).unwrap();
+            let forge_ir::TypeDef::Object(o) = &t.definition else {
+                panic!("{id} is not an object");
+            };
+            o.properties.iter().map(|p| p.name.clone()).collect()
+        };
+        assert_eq!(props("Transfer"), ["to", "from", "amount"]);
+        assert_eq!(
+            props("Signed"),
+            ["to", "from", "amount", "signature", "key"]
+        );
+
+        let responses = &ir.operations[0].responses;
+        assert_eq!(
+            responses[0].status,
+            forge_ir::ResponseStatus::Explicit { code: 404 }
+        );
+        let media: Vec<&str> = responses[1]
+            .content
+            .iter()
+            .map(|c| c.media_type.as_str())
+            .collect();
+        assert_eq!(media, ["text/plain", "application/json"]);
+
+        let forge_ir::SecuritySchemeKind::Oauth2(o) = &ir.security_schemes[0].kind else {
+            panic!("not oauth2");
+        };
+        let scopes: Vec<&str> = o.flows[0].scopes.iter().map(|s| s.0.as_str()).collect();
+        assert_eq!(scopes, ["write", "admin", "read"]);
+    }
 }

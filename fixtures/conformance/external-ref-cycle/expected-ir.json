@@ -36,17 +36,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "child",
-            "type": "b__File",
-            "required": false,
+            "name": "name",
+            "type": "Folder_property_name",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "name",
-            "type": "Folder_property_name",
-            "required": true,
+            "name": "child",
+            "type": "b__File",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false

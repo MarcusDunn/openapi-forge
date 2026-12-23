@@ -8,6 +8,29 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+### Fixed — the IR keeps the member order of the document (#211)
+
+The parser sorted the members of each JSON object by name. A schema with the
+properties `to, from, amount` arrived in the IR as `amount, from, to`. A
+generator with positional constructors, an XML sequence, or readable output
+could not get the order back. Now `properties`, `patternProperties`,
+`responses`, `content`, `headers`, `mapping`, `variables`, `scopes`,
+`extensions` and the fields of an object value keep the order of the
+document. The parts of an `allOf` keep it too.
+
+`operations`, `types`, `webhooks` and `tags` do not change: their sort order
+is part of the IR contract.
+
+`resolve_to_serde`, `to_json_compact` and `to_json_pretty` in
+`forge-plugin-sdk` keep the field order of the IR. For this, the SDK turns
+on the `preserve_order` feature of `serde_json`.
+
+**Migration:** generated code changes its order once. The output for one
+document stays deterministic, but it now depends on the order in the
+document. The indices in `Ir.values` can change. If two inline schemas or
+operations compete for one generated name, the suffix can move to the other
+one. A plugin that needs sorted members must sort them.
+
 ## [1.0.4] - 2026-11-24
 
 ### Added — a `content` parameter or header keeps its media type (#174) [BREAKING]

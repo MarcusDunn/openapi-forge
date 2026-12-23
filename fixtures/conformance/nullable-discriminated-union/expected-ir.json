@@ -93,17 +93,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "barks",
-            "type": "Dog_property_barks",
-            "required": false,
+            "name": "kind",
+            "type": "Dog_property_kind",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "kind",
-            "type": "Dog_property_kind",
-            "required": true,
+            "name": "barks",
+            "type": "Dog_property_barks",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false

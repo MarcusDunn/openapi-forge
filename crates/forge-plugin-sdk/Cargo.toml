@@ -29,7 +29,8 @@ generator = []
 [dependencies]
 forge-ir = { path = "../forge-ir", version = "1.0.5" }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+# `preserve_order`: `resolve_to_serde` must keep the field order of the IR.
+serde_json = { version = "1.0", features = ["preserve_order"] }
 thiserror = "2.0"
 wit-bindgen = "0.36"
 wit-bindgen-rt = { version = "0.36", features = ["bitflags"] }

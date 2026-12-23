@@ -173,17 +173,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "field",
-            "type": "ValidationError_property_field",
-            "required": false,
+            "name": "message",
+            "type": "ValidationError_property_message",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "message",
-            "type": "ValidationError_property_message",
-            "required": true,
+            "name": "field",
+            "type": "ValidationError_property_field",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false
@@ -232,17 +232,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "createdAt",
-            "type": "WidgetCreated_property_createdAt",
-            "required": false,
+            "name": "id",
+            "type": "WidgetCreated_property_id",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "id",
-            "type": "WidgetCreated_property_id",
-            "required": true,
+            "name": "createdAt",
+            "type": "WidgetCreated_property_createdAt",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false

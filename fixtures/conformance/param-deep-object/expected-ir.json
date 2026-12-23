@@ -75,16 +75,16 @@
         "def": "object",
         "properties": [
           {
-            "name": "age",
-            "type": "searchItems_param_query_filter_property_age",
+            "name": "name",
+            "type": "searchItems_param_query_filter_property_name",
             "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "name",
-            "type": "searchItems_param_query_filter_property_name",
+            "name": "age",
+            "type": "searchItems_param_query_filter_property_age",
             "required": false,
             "deprecated": false,
             "read_only": false,

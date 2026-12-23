@@ -36,6 +36,10 @@
   "values": [
     {
       "kind": "int",
+      "value": 3
+    },
+    {
+      "kind": "int",
       "value": 100
     },
     {
@@ -49,24 +53,20 @@
     {
       "kind": "list",
       "items": [
-        0,
         1,
-        2
+        2,
+        3
       ]
-    },
-    {
-      "kind": "int",
-      "value": 3
     },
     {
       "kind": "object",
       "fields": [
         [
-          "backoffMs",
-          3
+          "retries",
+          0
         ],
         [
-          "retries",
+          "backoffMs",
           4
         ]
       ]

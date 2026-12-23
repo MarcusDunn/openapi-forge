@@ -24,17 +24,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "children",
-            "type": "TreeNode_property_children",
-            "required": false,
+            "name": "value",
+            "type": "TreeNode_property_value",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "value",
-            "type": "TreeNode_property_value",
-            "required": true,
+            "name": "children",
+            "type": "TreeNode_property_children",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false
