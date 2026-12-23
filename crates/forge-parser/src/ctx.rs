@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use forge_ir::{
-    ApiInfo, Diagnostic, NamedType, Operation, SecurityRequirement, SecurityScheme, Server, Webhook,
+    ApiInfo, Diagnostic, NamedType, Operation, SecurityAlternative, SecurityScheme, Server, Webhook,
 };
 use indexmap::IndexMap;
 
@@ -82,7 +82,7 @@ pub(crate) struct Ctx<'a> {
     pub security_schemes: Vec<SecurityScheme>,
     /// Top-level `security` array; operations without their own `security`
     /// inherit this list.
-    pub default_security: Vec<SecurityRequirement>,
+    pub default_security: Vec<SecurityAlternative>,
     /// External-document loader. The default `parse_str` entry uses
     /// `NoExternalResolver`; `parse_path` swaps in a `FileResolver`.
     pub resolver: Box<dyn Resolver>,

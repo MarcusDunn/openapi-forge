@@ -1245,9 +1245,15 @@ macro_rules! define_world_conversions {
                     security: op
                         .security
                         .into_iter()
-                        .map(|s| ir::SecurityRequirement {
-                            scheme_id: s.scheme_id,
-                            scopes: s.scopes,
+                        .map(|a| ir::SecurityAlternative {
+                            schemes: a
+                                .schemes
+                                .into_iter()
+                                .map(|s| ir::SecurityRequirement {
+                                    scheme_id: s.scheme_id,
+                                    scopes: s.scopes,
+                                })
+                                .collect(),
                         })
                         .collect(),
                     tags: op.tags,
@@ -1282,9 +1288,15 @@ macro_rules! define_world_conversions {
                     security: op
                         .security
                         .into_iter()
-                        .map(|s| b::SecurityRequirement {
-                            scheme_id: s.scheme_id,
-                            scopes: s.scopes,
+                        .map(|a| b::SecurityAlternative {
+                            schemes: a
+                                .schemes
+                                .into_iter()
+                                .map(|s| b::SecurityRequirement {
+                                    scheme_id: s.scheme_id,
+                                    scopes: s.scopes,
+                                })
+                                .collect(),
                         })
                         .collect(),
                     tags: op.tags,

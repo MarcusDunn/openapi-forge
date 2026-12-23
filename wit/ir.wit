@@ -347,7 +347,7 @@ interface types {
         querystring-params: list<parameter>, // OAS 3.2 `in: querystring` (whole query-string opaque)
         request-body: option<body>,
         responses: list<response>,
-        security: list<security-requirement>,
+        security: list<security-alternative>, // any of these; empty = no security
         tags: list<string>,
         summary: option<string>,             // OAS §4.10
         description: option<string>,         // OAS §4.10
@@ -506,6 +506,12 @@ interface types {
     record security-requirement {
         scheme-id: string,
         scopes: list<string>,
+    }
+
+    // One entry of `operation.security`. All schemes are required together.
+    // An empty list accepts a request without a credential.
+    record security-alternative {
+        schemes: list<security-requirement>,
     }
 
     // ----------------------------------------------------------------------

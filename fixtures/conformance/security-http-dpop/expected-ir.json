@@ -26,7 +26,11 @@
       ],
       "security": [
         {
-          "scheme_id": "dpop"
+          "schemes": [
+            {
+              "scheme_id": "dpop"
+            }
+          ]
         }
       ],
       "servers": [

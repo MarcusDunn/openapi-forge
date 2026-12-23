@@ -26,10 +26,14 @@
       ],
       "security": [
         {
-          "scheme_id": "oauth2Auth",
-          "scopes": [
-            "read",
-            "profile"
+          "schemes": [
+            {
+              "scheme_id": "oauth2Auth",
+              "scopes": [
+                "read",
+                "profile"
+              ]
+            }
           ]
         }
       ],

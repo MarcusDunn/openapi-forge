@@ -105,6 +105,8 @@ YAML input is **not** supported. Specs must be JSON.
     `reqwest::Identity` for rust-reqwest, `tls.connect` for Node).
   - Top-level `security` is the per-operation default; operation-level
     `security` overrides; an explicit empty `[]` opts the operation out.
+    Each entry becomes one `SecurityAlternative`, so all-of (`[{a, b}]`),
+    any-of (`[{a}, {b}]`) and optional (`[{}, {a}]`) stay distinct.
   - **OAS 3.2 `deprecated`** on a Security Scheme is preserved on
     `SecurityScheme.deprecated`; defaults to `false`.
 - **JSON Schema 2020-12 / OAS 3.2 content keywords** — `contentEncoding`,

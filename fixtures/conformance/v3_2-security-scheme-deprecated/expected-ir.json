@@ -20,7 +20,11 @@
       ],
       "security": [
         {
-          "scheme_id": "legacyKey"
+          "schemes": [
+            {
+              "scheme_id": "legacyKey"
+            }
+          ]
         }
       ],
       "location": {

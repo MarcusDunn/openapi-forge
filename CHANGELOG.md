@@ -8,6 +8,44 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+### Fixed — `security` keeps all-of, any-of and optional apart (#215) [BREAKING]
+
+`Operation.security` was one flat list of schemes. The parser gave the same
+IR for `[{ "a": [], "b": [] }]` (send both) and `[{ "a": [] }, { "b": [] }]`
+(send one of them), and it dropped the empty entry in `[{}, { "a": [] }]`
+(optional). A server generator that read the list as "one of these" accepted
+a request with only one of two required credentials.
+
+Now `Operation.security` is a list of `SecurityAlternative`. A request must
+satisfy one alternative, and all `schemes` in it. An alternative with no
+schemes means that a request without a credential is accepted. An empty outer
+list still means that the operation needs no security.
+
+`generator-typescript-fetch` and `generator-rust-reqwest` still hold one
+credential for each client. They cannot send two credentials for an all-of
+alternative.
+
+New conformance fixture `security-alternatives`.
+
+**Migration:** the record changes shape, in Rust and in WIT.
+
+- Rebuild every plugin against this release's `forge-plugin-sdk`. A plugin
+  built against an older SDK does not load in this `forge`, and a plugin
+  built against this SDK does not load in an older `forge`. Repin OCI plugin
+  refs to the rebuilt artifacts.
+- Move `forge-plugin-sdk` and `forge-ir` to this release together. An older
+  SDK does not compile with this `forge-ir`.
+- To keep the old flat view, use
+  `op.security.iter().flat_map(|a| &a.schemes)`. Do not use it for a check on
+  a server.
+
+#### IR
+
+- New record `SecurityAlternative { schemes: Vec<SecurityRequirement> }`
+  (WIT: `security-alternative`).
+- `Operation.security` is `Vec<SecurityAlternative>` (WIT:
+  `list<security-alternative>`). It was `Vec<SecurityRequirement>`.
+
 ### Fixed — the IR keeps the member order of the document (#211)
 
 The parser sorted the members of each JSON object by name. A schema with the

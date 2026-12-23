@@ -119,3 +119,27 @@ fn calling_transformer_as_generator_is_a_plugin_bug() {
         .unwrap_err();
     assert!(matches!(err, forge_host::StageError::PluginBug(_)));
 }
+
+/// Issue #215: the two levels of `security` survive the WIT boundary in
+/// both directions.
+#[test]
+fn security_alternatives_roundtrip() {
+    let input = common::ir_for("security-alternatives");
+    let shape = |id: &str| -> Vec<Vec<String>> {
+        let op = input.operations.iter().find(|o| o.id == id).unwrap();
+        op.security
+            .iter()
+            .map(|a| a.schemes.iter().map(|s| s.scheme_id.clone()).collect())
+            .collect()
+    };
+    assert_eq!(shape("both"), [["clientId", "apiKey"]]);
+    assert_eq!(shape("either"), [["clientId"], ["apiKey"]]);
+    assert_eq!(shape("optional"), [vec![], vec!["apiKey".to_string()]]);
+    assert_eq!(shape("required"), [["apiKey"]]);
+    assert!(shape("none").is_empty());
+
+    let out = runner_for("transformer-noop")
+        .transform(input.clone(), serde_json::json!({}))
+        .expect("transform");
+    assert_eq!(out.spec, input);
+}

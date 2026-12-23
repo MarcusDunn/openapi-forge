@@ -20,10 +20,14 @@
       ],
       "security": [
         {
-          "scheme_id": "oidc",
-          "scopes": [
-            "openid",
-            "profile"
+          "schemes": [
+            {
+              "scheme_id": "oidc",
+              "scopes": [
+                "openid",
+                "profile"
+              ]
+            }
           ]
         }
       ],

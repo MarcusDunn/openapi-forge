@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::diagnostic::SpecLocation;
-use crate::security::SecurityRequirement;
+use crate::security::SecurityAlternative;
 use crate::types::TypeRef;
 use crate::value::ValueRef;
 
@@ -33,8 +33,11 @@ pub struct Operation {
     pub request_body: Option<Body>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub responses: Vec<Response>,
+    /// Alternatives (any-of), in declared order. The schemes in one entry
+    /// are required together (all-of). An empty list means that the
+    /// operation needs no security.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub security: Vec<SecurityRequirement>,
+    pub security: Vec<SecurityAlternative>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     /// OAS §4.10 `summary` — short one-line label. PathItem-level

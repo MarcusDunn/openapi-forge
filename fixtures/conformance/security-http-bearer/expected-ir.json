@@ -26,7 +26,11 @@
       ],
       "security": [
         {
-          "scheme_id": "bearerAuth"
+          "schemes": [
+            {
+              "scheme_id": "bearerAuth"
+            }
+          ]
         }
       ],
       "servers": [

@@ -8,8 +8,8 @@
 //! parse time; missing required URLs emit `parser/E-OAUTH2-MISSING-URL`.
 
 use forge_ir::{
-    ApiKeyLocation, ApiKeyScheme, OAuth2Flow, OAuth2FlowKind, OAuth2Scheme, SecurityRequirement,
-    SecurityScheme, SecuritySchemeKind,
+    ApiKeyLocation, ApiKeyScheme, OAuth2Flow, OAuth2FlowKind, OAuth2Scheme, SecurityAlternative,
+    SecurityRequirement, SecurityScheme, SecuritySchemeKind,
 };
 use serde_json::Value as J;
 
@@ -334,17 +334,15 @@ fn parse_oauth2_flow(
     })
 }
 
-/// Parse a `security` requirement array. Each top-level entry is an
-/// "any-of" alternative, an object whose keys are scheme ids. We collapse
-/// each entry to a single `SecurityRequirement` (the common case); if an
-/// entry declares multiple schemes (the "all-of within a single
-/// alternative" form), we emit a `SecurityRequirement` for each scheme
-/// and let the generator decide how to compose them.
+/// Parse a `security` array. Each entry is an alternative (any-of): an
+/// object whose keys are the scheme ids that a request must satisfy
+/// together (all-of). An empty entry `{}` makes security optional, so it
+/// is kept as an alternative without schemes.
 pub(crate) fn parse_requirements(
     ctx: &mut Ctx,
     value: &J,
     ptr: &mut Ptr,
-) -> Vec<SecurityRequirement> {
+) -> Vec<SecurityAlternative> {
     let mut out = Vec::new();
     let Some(items) = value.as_array() else {
         ctx.push_diag(diag::err(
@@ -364,6 +362,7 @@ pub(crate) fn parse_requirements(
                 ));
                 return;
             };
+            let mut schemes = Vec::new();
             for (scheme_id, scopes_value) in map {
                 let scopes: Vec<String> = scopes_value
                     .as_array()
@@ -373,11 +372,12 @@ pub(crate) fn parse_requirements(
                             .collect()
                     })
                     .unwrap_or_default();
-                out.push(SecurityRequirement {
+                schemes.push(SecurityRequirement {
                     scheme_id: crate::sanitize::ident(scheme_id),
                     scopes,
                 });
             }
+            out.push(SecurityAlternative { schemes });
         });
     }
     out
