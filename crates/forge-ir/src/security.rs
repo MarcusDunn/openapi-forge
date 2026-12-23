@@ -99,3 +99,12 @@ pub struct SecurityRequirement {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scopes: Vec<String>,
 }
+
+/// One entry of an operation's `security` list. The entries are
+/// alternatives: a request must satisfy one of them.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SecurityAlternative {
+    /// The request must satisfy all of these schemes together. An empty
+    /// list means that the operation accepts a request without a credential.
+    pub schemes: Vec<SecurityRequirement>,
+}

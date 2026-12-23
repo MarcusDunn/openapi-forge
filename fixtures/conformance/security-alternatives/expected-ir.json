@@ -1,0 +1,172 @@
+{
+  "info": {
+    "title": "security-alternatives",
+    "version": "1.0.0"
+  },
+  "operations": [
+    {
+      "id": "both",
+      "original_id": "both",
+      "method": "get",
+      "path_template": "/both",
+      "responses": [
+        {
+          "status": {
+            "kind": "explicit",
+            "code": 204
+          },
+          "description": "ok"
+        }
+      ],
+      "security": [
+        {
+          "schemes": [
+            {
+              "scheme_id": "clientId"
+            },
+            {
+              "scheme_id": "apiKey"
+            }
+          ]
+        }
+      ],
+      "location": {
+        "pointer": "/paths/~1both/get",
+        "file": "spec.json"
+      }
+    },
+    {
+      "id": "either",
+      "original_id": "either",
+      "method": "get",
+      "path_template": "/either",
+      "responses": [
+        {
+          "status": {
+            "kind": "explicit",
+            "code": 204
+          },
+          "description": "ok"
+        }
+      ],
+      "security": [
+        {
+          "schemes": [
+            {
+              "scheme_id": "clientId"
+            }
+          ]
+        },
+        {
+          "schemes": [
+            {
+              "scheme_id": "apiKey"
+            }
+          ]
+        }
+      ],
+      "location": {
+        "pointer": "/paths/~1either/get",
+        "file": "spec.json"
+      }
+    },
+    {
+      "id": "none",
+      "original_id": "none",
+      "method": "get",
+      "path_template": "/none",
+      "responses": [
+        {
+          "status": {
+            "kind": "explicit",
+            "code": 204
+          },
+          "description": "ok"
+        }
+      ],
+      "location": {
+        "pointer": "/paths/~1none/get",
+        "file": "spec.json"
+      }
+    },
+    {
+      "id": "optional",
+      "original_id": "optional",
+      "method": "get",
+      "path_template": "/optional",
+      "responses": [
+        {
+          "status": {
+            "kind": "explicit",
+            "code": 204
+          },
+          "description": "ok"
+        }
+      ],
+      "security": [
+        {
+          "schemes": []
+        },
+        {
+          "schemes": [
+            {
+              "scheme_id": "apiKey"
+            }
+          ]
+        }
+      ],
+      "location": {
+        "pointer": "/paths/~1optional/get",
+        "file": "spec.json"
+      }
+    },
+    {
+      "id": "required",
+      "original_id": "required",
+      "method": "get",
+      "path_template": "/required",
+      "responses": [
+        {
+          "status": {
+            "kind": "explicit",
+            "code": 204
+          },
+          "description": "ok"
+        }
+      ],
+      "security": [
+        {
+          "schemes": [
+            {
+              "scheme_id": "apiKey"
+            }
+          ]
+        }
+      ],
+      "location": {
+        "pointer": "/paths/~1required/get",
+        "file": "spec.json"
+      }
+    }
+  ],
+  "types": [],
+  "security_schemes": [
+    {
+      "id": "apiKey",
+      "kind": {
+        "type": "api-key",
+        "name": "X-Api-Key",
+        "location": "header"
+      }
+    },
+    {
+      "id": "clientId",
+      "kind": {
+        "type": "api-key",
+        "name": "X-Client-Id",
+        "location": "header"
+      }
+    }
+  ],
+  "servers": []
+}

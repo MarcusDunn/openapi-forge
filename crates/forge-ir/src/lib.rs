@@ -29,8 +29,8 @@ pub use operation::{
     Response, ResponseStatus,
 };
 pub use security::{
-    ApiKeyLocation, ApiKeyScheme, OAuth2Flow, OAuth2FlowKind, OAuth2Scheme, SecurityRequirement,
-    SecurityScheme, SecuritySchemeKind,
+    ApiKeyLocation, ApiKeyScheme, OAuth2Flow, OAuth2FlowKind, OAuth2Scheme, SecurityAlternative,
+    SecurityRequirement, SecurityScheme, SecuritySchemeKind,
 };
 pub use types::{
     AdditionalProperties, ArrayConstraints, ArrayType, EnumBoolType, EnumBoolValue, EnumIntType,

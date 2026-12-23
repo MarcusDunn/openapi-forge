@@ -224,7 +224,7 @@ fn render_auth_block(spec: &ir::Ir, op: &ir::Operation) -> String {
         return String::new();
     }
     let mut branches: Vec<Branch> = Vec::new();
-    for req in &op.security {
+    for req in op.security.iter().flat_map(|a| &a.schemes) {
         let Some(scheme) = spec.security_schemes.iter().find(|s| s.id == req.scheme_id) else {
             continue;
         };

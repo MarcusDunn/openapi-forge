@@ -1,0 +1,47 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "security-alternatives", "version": "1.0.0" },
+  "paths": {
+    "/both": {
+      "get": {
+        "operationId": "both",
+        "security": [{ "clientId": [], "apiKey": [] }],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/either": {
+      "get": {
+        "operationId": "either",
+        "security": [{ "clientId": [] }, { "apiKey": [] }],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/none": {
+      "get": {
+        "operationId": "none",
+        "security": [],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/optional": {
+      "get": {
+        "operationId": "optional",
+        "security": [{}, { "apiKey": [] }],
+        "responses": { "204": { "description": "ok" } }
+      }
+    },
+    "/required": {
+      "get": {
+        "operationId": "required",
+        "security": [{ "apiKey": [] }],
+        "responses": { "204": { "description": "ok" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": { "type": "apiKey", "in": "header", "name": "X-Api-Key" },
+      "clientId": { "type": "apiKey", "in": "header", "name": "X-Client-Id" }
+    }
+  }
+}

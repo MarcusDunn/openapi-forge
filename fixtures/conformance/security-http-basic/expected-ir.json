@@ -20,7 +20,11 @@
       ],
       "security": [
         {
-          "scheme_id": "basicAuth"
+          "schemes": [
+            {
+              "scheme_id": "basicAuth"
+            }
+          ]
         }
       ],
       "servers": [

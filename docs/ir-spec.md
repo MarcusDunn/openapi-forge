@@ -179,7 +179,10 @@ the amendment in ADR-0007.
   media type)
 - `responses` — by status: `Explicit { code }`, `Default`, or
   `Range { class }` for `2XX`/`3XX`/etc.
-- `security` — list of requirements (any-of); each lists scheme ids and scopes
+- `security` — list of `SecurityAlternative` (any-of). A request must satisfy one
+  entry. Each entry has a list of `schemes` (all-of), with scheme ids and scopes.
+  An entry with no schemes makes security optional. An empty outer list means
+  that the operation needs no security.
 - `tags`, `docs`, `extensions`, `location`
 
 ## Documentation
@@ -217,7 +220,7 @@ carries the spec text verbatim.
 Nodes with no spec-defined doc fields: `Callback`, `Encoding`,
 `OAuth2Flow`, `Discriminator`, `UnionVariant`, `EnumStringValue`,
 `EnumIntValue`, `ApiKeyScheme`, `OAuth2Scheme`,
-`SecurityRequirement`, `XmlObject`, all constraint structs. `Example`
+`SecurityAlternative`, `SecurityRequirement`, `XmlObject`, all constraint structs. `Example`
 and `ExternalDocs` are leaf doc types and carry their own fields.
 
 **PathItem-level fallback (Operation only).** OAS §4.9 permits

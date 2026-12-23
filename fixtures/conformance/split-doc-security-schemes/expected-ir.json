@@ -20,7 +20,11 @@
       ],
       "security": [
         {
-          "scheme_id": "apiKeyAuth"
+          "schemes": [
+            {
+              "scheme_id": "apiKeyAuth"
+            }
+          ]
         }
       ],
       "location": {
