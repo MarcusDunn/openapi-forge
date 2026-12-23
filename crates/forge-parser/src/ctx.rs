@@ -77,6 +77,9 @@ pub(crate) struct Ctx<'a> {
     /// allowance. The schema walker uses this to pick the right
     /// diagnostic.
     pub is_oas_3_0: bool,
+    /// `true` when the input is a plain JSON Schema document (see
+    /// [`crate::json_schema`]) and not an OpenAPI document.
+    pub is_json_schema: bool,
     /// Bumps suffixes for inline-type id collisions.
     pub ident_counter: HashMap<String, u32>,
     pub security_schemes: Vec<SecurityScheme>,
@@ -124,6 +127,7 @@ impl<'a> Ctx<'a> {
             referenced_component_path_items: HashSet::new(),
             referenced_component_media_types: HashSet::new(),
             is_oas_3_0: false,
+            is_json_schema: false,
             ident_counter: HashMap::new(),
             security_schemes: Vec::new(),
             default_security: Vec::new(),

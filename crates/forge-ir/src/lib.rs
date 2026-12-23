@@ -92,6 +92,11 @@ pub struct Ir {
     /// resolution land in #93.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub self_url: Option<String>,
+    /// The type of the document root, when the input is a JSON Schema
+    /// document. `None` for an OpenAPI document, which has no root type. A
+    /// transformer that renames or drops this type must update the field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub root_type: Option<TypeRef>,
     /// Pool of every structured `Value` referenced from elsewhere in
     /// the IR (defaults, examples, link parameters, extensions,
     /// constraint bounds). Compound `Value::List` / `Value::Object`
@@ -403,6 +408,7 @@ mod tests {
             tags: vec![],
             json_schema_dialect: None,
             self_url: None,
+            root_type: None,
             values: vec![],
         }
     }

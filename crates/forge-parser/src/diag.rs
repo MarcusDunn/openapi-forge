@@ -11,6 +11,8 @@ pub const E_UNSUPPORTED_VERSION: &str = "parser/E-UNSUPPORTED-VERSION";
 pub const E_INVALID_TYPE: &str = "parser/E-INVALID-TYPE";
 pub const E_MISSING_FIELD: &str = "parser/E-MISSING-FIELD";
 pub const E_DUPLICATE_OPERATION_ID: &str = "parser/E-DUPLICATE-OPERATION-ID";
+pub const E_DUPLICATE_TYPE_NAME: &str = "parser/E-DUPLICATE-TYPE-NAME";
+pub const E_JSON_SCHEMA_UNSUPPORTED: &str = "parser/E-JSON-SCHEMA-UNSUPPORTED";
 pub const E_EXTERNAL_REF: &str = "parser/E-EXTERNAL-REF";
 pub const E_DANGLING_REF: &str = "parser/E-DANGLING-REF";
 /// Hard error: a non-schema `$ref` (path-item, parameter, response,
@@ -107,6 +109,7 @@ pub const W_REF_SIBLINGS_3_0: &str = "parser/W-REF-SIBLINGS-3-0";
 /// affected — JSON Schema 2020-12 allows arbitrary annotations there
 /// and that path goes through a different walker.
 pub const W_REF_SIBLINGS_INVALID: &str = "parser/W-REF-SIBLINGS-INVALID";
+pub const W_REF_SIBLINGS_DROPPED: &str = "parser/W-REF-SIBLINGS-DROPPED";
 
 // Builders ------------------------------------------------------------------
 

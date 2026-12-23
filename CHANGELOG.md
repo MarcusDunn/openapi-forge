@@ -8,6 +8,39 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+### Added — a plain JSON Schema document as input (#212) [BREAKING]
+
+`forge` accepts a JSON Schema document (draft 2020-12) without an OpenAPI
+wrapper:
+
+```toml
+[input]
+json-schema = "event.schema.json"
+name = "Event" # optional
+```
+
+The root and each member of `$defs` become named types, and the IR has no
+operations. The name of the root type comes from `name`, then from `title`,
+then from the file name. `$ref` accepts `#`, `#/$defs/<name>`, and files in
+the directory of the input or below it.
+
+JSON Schema has no `discriminator`, so a `oneOf` is an untagged union. The
+parser does not infer a tag. A `const` member stays in each variant.
+
+These give an error: another `$schema`, a nested `$id`, `$dynamicRef`, a
+reference to an `$anchor`, a URL reference, and two types with one name.
+Constraints beside a `$ref` give the warning `parser/W-REF-SIBLINGS-DROPPED`.
+
+`forge-parser` has the new functions `parse_json_schema_path` and
+`parse_json_schema_str`.
+
+#### IR
+
+- `Ir` gains `root_type: Option<TypeRef>` (WIT: `root-type:
+  option<type-ref>`). It is the type of the root of a JSON Schema document,
+  and `None` for an OpenAPI document. A plugin that builds an `Ir` literal
+  must set it. A transformer that renames or removes the type must update it.
+
 ### Fixed — `security` keeps all-of, any-of and optional apart (#215) [BREAKING]
 
 `Operation.security` was one flat list of schemes. The parser gave the same

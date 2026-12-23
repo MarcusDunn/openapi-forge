@@ -15,6 +15,26 @@ The CLI accepts `[input] spec = "openapi.json"`; the legacy
 
 YAML input is **not** supported. Specs must be JSON.
 
+## Plain JSON Schema input
+
+`[input] json-schema = "event.schema.json"` reads a JSON Schema draft 2020-12
+document. It uses the same schema walker as OpenAPI 3.1, so the keyword
+support below applies. The differences are:
+
+- The root and each `$defs` member become named types. `Ir.root_type` is the
+  root. Its name comes from `[input] name`, then `title`, then the file name.
+- `$ref` accepts `#`, `#/$defs/<name>`, a file in the directory of the input or
+  below it, and a pointer into such a file. A URL gives `parser/E-EXTERNAL-REF`.
+- `$id` is accepted at the root of a document. It does not change how a
+  relative `$ref` resolves: the parser always looks beside the file.
+- A nested `$id` and `$dynamicRef` give `parser/E-JSON-SCHEMA-UNSUPPORTED`.
+- Another `$schema` gives `parser/E-UNSUPPORTED-VERSION`.
+- Two types with the same name give `parser/E-DUPLICATE-TYPE-NAME`.
+- Constraints beside a `$ref` are dropped with
+  `parser/W-REF-SIBLINGS-DROPPED`.
+- There is no `discriminator`, so `oneOf` is an untagged union.
+- The schema `true` accepts each value. The schema `false` is an error.
+
 ### Supported
 
 - OpenAPI 3.0.x, 3.1.x, 3.2.x, single file, no external `$ref`.

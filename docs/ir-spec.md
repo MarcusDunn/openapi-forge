@@ -19,6 +19,8 @@ When in doubt, this file wins; report drift as a bug.
   files in iteration order never references a type before it has been declared.
 - `security_schemes` — auth methods declared by the spec.
 - `servers` — base URL templates with variables.
+- `root_type` — the type of the document root, for JSON Schema input only. An
+  OpenAPI document has no root type.
 
 There is no `api-version` field. Plugins are bound to a specific
 `forge-ir` version through the WIT type system; mismatches surface as load-time

@@ -279,6 +279,7 @@ pub fn small_ir() -> impl Strategy<Value = Ir> {
             tags: vec![],
             json_schema_dialect: None,
             self_url: None,
+            root_type: None,
             values,
         })
 }

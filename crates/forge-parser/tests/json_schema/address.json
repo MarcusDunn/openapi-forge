@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "city": { "$ref": "#/$defs/City" },
+    "next": { "$ref": "#" },
+    "event": { "$ref": "event.schema.json" },
+    "user": { "$ref": "event.schema.json#/$defs/User" }
+  },
+  "$defs": { "City": { "type": "string" } }
+}

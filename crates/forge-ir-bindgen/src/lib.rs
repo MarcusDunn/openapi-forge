@@ -69,6 +69,9 @@ pub fn validate_refs(ir: &ir::Ir) -> Result<(), BindgenError> {
         }
     };
 
+    if let Some(root) = &ir.root_type {
+        check(root)?;
+    }
     for t in &ir.types {
         match &t.definition {
             ir::TypeDef::Array(a) => check(&a.items)?,
@@ -173,6 +176,7 @@ mod tests {
             tags: vec![],
             json_schema_dialect: None,
             self_url: None,
+            root_type: None,
             values: vec![],
         };
         assert_eq!(

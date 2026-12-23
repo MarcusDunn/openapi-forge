@@ -112,6 +112,15 @@ config = { packageName = "petstore-client" }
 dir = "out"
 ```
 
+For types without an API, the input can be a plain JSON Schema document
+(draft 2020-12). `name` is optional and names the root type:
+
+```toml
+[input]
+json-schema = "event.schema.json"
+name = "Event"
+```
+
 Pulls are anonymous by default. For private packages, `forge` reads
 credentials from two sources:
 
