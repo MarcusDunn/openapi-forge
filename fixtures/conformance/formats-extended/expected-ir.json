@@ -110,24 +110,8 @@
         "def": "object",
         "properties": [
           {
-            "name": "account",
-            "type": "AllFormats_property_account",
-            "required": false,
-            "deprecated": false,
-            "read_only": false,
-            "write_only": false
-          },
-          {
-            "name": "born",
-            "type": "AllFormats_property_born",
-            "required": false,
-            "deprecated": false,
-            "read_only": false,
-            "write_only": false
-          },
-          {
-            "name": "contact",
-            "type": "AllFormats_property_contact",
+            "name": "raw",
+            "type": "AllFormats_property_raw",
             "required": false,
             "deprecated": false,
             "read_only": false,
@@ -142,6 +126,14 @@
             "write_only": false
           },
           {
+            "name": "contact",
+            "type": "AllFormats_property_contact",
+            "required": false,
+            "deprecated": false,
+            "read_only": false,
+            "write_only": false
+          },
+          {
             "name": "homepage",
             "type": "AllFormats_property_homepage",
             "required": false,
@@ -150,16 +142,24 @@
             "write_only": false
           },
           {
-            "name": "raw",
-            "type": "AllFormats_property_raw",
+            "name": "secret",
+            "type": "AllFormats_property_secret",
             "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "secret",
-            "type": "AllFormats_property_secret",
+            "name": "born",
+            "type": "AllFormats_property_born",
+            "required": false,
+            "deprecated": false,
+            "read_only": false,
+            "write_only": false
+          },
+          {
+            "name": "account",
+            "type": "AllFormats_property_account",
             "required": false,
             "deprecated": false,
             "read_only": false,

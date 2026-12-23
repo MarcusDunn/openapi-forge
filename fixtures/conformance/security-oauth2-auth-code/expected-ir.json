@@ -95,16 +95,16 @@
             "refresh_url": "https://auth.example.com/refresh",
             "scopes": [
               [
-                "profile",
-                "Read profile data"
-              ],
-              [
                 "read",
                 "Read access"
               ],
               [
                 "write",
                 "Write access"
+              ],
+              [
+                "profile",
+                "Read profile data"
               ]
             ]
           }

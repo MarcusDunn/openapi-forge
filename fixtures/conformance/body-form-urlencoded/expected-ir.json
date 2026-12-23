@@ -106,17 +106,17 @@
         "def": "object",
         "properties": [
           {
-            "name": "password",
-            "type": "login_request_body_property_password",
+            "name": "username",
+            "type": "login_request_body_property_username",
             "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "redirect_uri",
-            "type": "login_request_body_property_redirect_uri",
-            "required": false,
+            "name": "password",
+            "type": "login_request_body_property_password",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false
@@ -130,9 +130,9 @@
             "write_only": false
           },
           {
-            "name": "username",
-            "type": "login_request_body_property_username",
-            "required": true,
+            "name": "redirect_uri",
+            "type": "login_request_body_property_redirect_uri",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false

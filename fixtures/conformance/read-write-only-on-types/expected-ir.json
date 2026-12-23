@@ -64,17 +64,17 @@
             "write_only": false
           },
           {
-            "name": "name",
-            "type": "Pet_property_name",
-            "required": true,
+            "name": "secret",
+            "type": "WriteSecret",
+            "required": false,
             "deprecated": false,
             "read_only": false,
             "write_only": false
           },
           {
-            "name": "secret",
-            "type": "WriteSecret",
-            "required": false,
+            "name": "name",
+            "type": "Pet_property_name",
+            "required": true,
             "deprecated": false,
             "read_only": false,
             "write_only": false

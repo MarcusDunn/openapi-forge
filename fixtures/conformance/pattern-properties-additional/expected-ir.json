@@ -70,12 +70,12 @@
         ],
         "pattern_properties": [
           {
-            "pattern": "^I_",
-            "type": "Mixed_pattern_property__I_"
-          },
-          {
             "pattern": "^S_",
             "type": "Mixed_pattern_property__S_"
+          },
+          {
+            "pattern": "^I_",
+            "type": "Mixed_pattern_property__I_"
           }
         ],
         "additional_properties": {

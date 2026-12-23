@@ -133,17 +133,17 @@
   ],
   "security_schemes": [
     {
+      "id": "bearerAuth",
+      "kind": {
+        "type": "http-bearer"
+      }
+    },
+    {
       "id": "apiKeyAuth",
       "kind": {
         "type": "api-key",
         "name": "X-Admin-Key",
         "location": "header"
-      }
-    },
-    {
-      "id": "bearerAuth",
-      "kind": {
-        "type": "http-bearer"
       }
     }
   ],

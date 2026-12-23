@@ -312,16 +312,14 @@ fn parse_oauth2_flow(
         return None;
     }
 
-    // `scopes` is required-but-may-be-empty per the spec. Iterate the
-    // map deterministically by sorting keys; insertion order is
-    // serde_json::Map's default but we sort for stable IR output.
+    // `scopes` is required-but-may-be-empty per the spec. Keep the order
+    // of the document, like every other list of pairs in the IR.
     let mut scopes: Vec<(String, String)> = Vec::new();
     if let Some(J::Object(scope_map)) = map.get("scopes") {
         for (k, v) in scope_map {
             let desc = v.as_str().unwrap_or("").to_string();
             scopes.push((k.clone(), desc));
         }
-        scopes.sort_by(|a, b| a.0.cmp(&b.0));
     }
 
     let extensions = crate::operations::collect_extensions(ctx, map, ptr);
