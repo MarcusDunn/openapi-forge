@@ -426,7 +426,7 @@ dependencies = [
 
 [[package]]
 name = "forge-ir"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "indexmap",
  "serde",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "forge-ir-bindgen"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "forge-ir",
  "indexmap",
@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "forge-parser"
-version = "1.0.5"
+version = "1.0.6"
 dependencies = [
  "forge-ir",
  "indexmap",

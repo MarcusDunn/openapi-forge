@@ -5,11 +5,12 @@
 //! objects, and merges properties / required / additional-properties /
 //! constraints. Conflicts emit `parser/W-ALLOF-CONFLICT`; non-object
 //! parts emit `parser/E-COMPOSITION-ALLOF` (Stage 4 keeps allOf scoped to
-//! object inheritance).
+//! object inheritance). An inline `allOf` with one `$ref` and only
+//! annotations beside it stays a reference.
 
 use forge_ir::{
     AdditionalProperties, NamedType, ObjectConstraints, ObjectType, PatternProperty, Property,
-    TypeDef, TypeRef,
+    TypeDef, TypeRef, UnionKind, UnionType, UnionVariant,
 };
 use indexmap::IndexMap;
 use serde_json::Value as J;
@@ -61,6 +62,80 @@ impl Acc {
     }
 }
 
+/// The `$ref` part of an `allOf` that has no other part and only annotations
+/// beside it. OpenAPI 3.0 documents use this form to put a `description` or
+/// `nullable` beside a reference.
+pub(crate) fn single_ref_part(map: &serde_json::Map<String, J>) -> Option<&J> {
+    const ANNOTATIONS: &[&str] = &[
+        "allOf",
+        "nullable",
+        "title",
+        "description",
+        "default",
+        "example",
+        "examples",
+        "deprecated",
+        "readOnly",
+        "writeOnly",
+        "externalDocs",
+        "$comment",
+    ];
+    let [part] = map.get("allOf")?.as_array()?.as_slice() else {
+        return None;
+    };
+    let annotations_only = map
+        .keys()
+        .all(|k| ANNOTATIONS.contains(&k.as_str()) || k.starts_with("x-"));
+    (annotations_only && part.get("$ref").is_some()).then_some(part)
+}
+
+/// Resolve the form of [`single_ref_part`] to the type of the reference. With
+/// `nullable`, the result is a union of that type and null.
+fn parse_single_ref(
+    ctx: &mut Ctx,
+    map: &serde_json::Map<String, J>,
+    part: &J,
+    ptr: &mut Ptr,
+    hint: NameHint,
+    nullable: bool,
+) -> Option<TypeRef> {
+    let target = ptr.with_token("allOf", |ptr| {
+        ptr.with_index(0, |ptr| parse_schema(ctx, part, ptr, hint.clone()))
+    })?;
+    if !nullable {
+        return Some(target);
+    }
+    let id = alloc_id(ctx, &hint);
+    let null_id = crate::schema::ensure_null_singleton(ctx);
+    let (read_only, write_only) = crate::schema::read_write_only(map);
+    let variants = [target, null_id]
+        .into_iter()
+        .map(|r#type| UnionVariant { r#type, tag: None })
+        .collect();
+    let nt = NamedType {
+        id: id.clone(),
+        original_name: original_name(&hint),
+        title: crate::schema::title(map),
+        description: crate::schema::description(map),
+        deprecated: crate::schema::deprecated(map),
+        read_only,
+        write_only,
+        external_docs: crate::parse_external_docs(ctx, map.get("externalDocs"), ptr),
+        default: crate::parse_default(ctx, map, ptr, "schema"),
+        examples: crate::parse_examples(ctx, map, ptr),
+        xml: None,
+        definition: TypeDef::Union(UnionType {
+            variants,
+            discriminator: None,
+            kind: UnionKind::OneOf,
+        }),
+        extensions: crate::operations::collect_extensions(ctx, map, ptr),
+        location: Some(ptr.loc(ctx.file)),
+    };
+    ctx.push_type(nt);
+    Some(id)
+}
+
 /// Flatten a schema with `allOf` into a single `ObjectType`. Registers the
 /// flattened type and returns its id. Sub-parts are walked through the
 /// regular schema walker so any inline objects they contain still land in
@@ -85,6 +160,14 @@ pub(crate) fn parse_all_of(
             return None;
         }
     };
+
+    // A component must keep its own name, so only an inline schema can
+    // become the reference.
+    if matches!(hint, NameHint::Inline { .. }) {
+        if let Some(part) = single_ref_part(map) {
+            return parse_single_ref(ctx, map, part, ptr, hint, nullable);
+        }
+    }
 
     let id = alloc_id(ctx, &hint);
     let mut acc = Acc::new();
@@ -176,7 +259,19 @@ fn merge_part(
 ) -> Option<TypeRef> {
     let role = format!("allof_part_{index}");
     let part_ref = parse_schema(ctx, sub, ptr, NameHint::inline(owner_id, &role))?;
-    let nt = ctx.types.get(&part_ref)?.clone();
+    // The walk order puts the target of a `$ref` first. It is absent only if
+    // it failed, or if it contains this `allOf`.
+    let Some(nt) = ctx.types.get(&part_ref).cloned() else {
+        ctx.push_diag(diag::err(
+            diag::E_COMPOSITION_ALLOF,
+            format!(
+                "allOf part {index} refers to `{part_ref}`, which is not available to merge; \
+                 the schema is invalid or it contains this `allOf`"
+            ),
+            ptr.loc(ctx.file),
+        ));
+        return None;
+    };
     let part_obj = match &nt.definition {
         TypeDef::Object(o) => o.clone(),
         _ => {

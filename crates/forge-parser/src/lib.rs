@@ -1055,7 +1055,7 @@ fn walk_component_schemas(ctx: &mut Ctx, root: &serde_json::Map<String, J>, ptr:
     // dedup map with the prefixed id; the later `components.schemas.X`
     // walk would then dedup-hit and inherit the wrong (prefixed) id.
     pre_register_external_named_hints(ctx, schemas);
-    let order = order_components_by_allof(schemas);
+    let order = order_components_by_allof(schemas, ctx.refs());
     ptr.with_token("components", |ptr| {
         ptr.with_token("schemas", |ptr| {
             for name in &order {
@@ -1114,17 +1114,27 @@ fn pre_register_external_named_hints(ctx: &mut Ctx, schemas: &serde_json::Map<St
 }
 
 /// Order component schemas so any schema that uses `allOf: [{ $ref: X }]`
-/// is walked *after* `X`. Cycles fall back to alphabetical order at the
-/// end (the parser still produces best-effort output, and `finalize`
-/// flags the cycle separately).
-fn order_components_by_allof(schemas: &serde_json::Map<String, J>) -> Vec<String> {
+/// is walked *after* `X`, also if the `allOf` is in a nested schema. The
+/// schemas of a cycle, and those that need them, come last. Each of them
+/// still comes after its targets where the cycle permits it.
+fn order_components_by_allof(
+    schemas: &serde_json::Map<String, J>,
+    index: &refs::RefIndex,
+) -> Vec<String> {
     use std::collections::{BTreeMap, BTreeSet};
 
+    let names_by_id: BTreeMap<String, &String> =
+        schemas.keys().map(|n| (sanitize::ident(n), n)).collect();
     let mut deps: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for (name, schema) in schemas {
-        let mut targets: BTreeSet<String> = BTreeSet::new();
-        collect_allof_ref_targets(schema, &mut targets);
-        targets.retain(|t| schemas.contains_key(t) && t != name);
+        let mut ids: BTreeSet<String> = BTreeSet::new();
+        collect_allof_ref_targets(schema, index, true, &mut ids);
+        let targets = ids
+            .iter()
+            .filter_map(|id| names_by_id.get(id))
+            .filter(|t| **t != name)
+            .map(|t| t.to_string())
+            .collect();
         deps.insert(name.clone(), targets);
     }
 
@@ -1150,30 +1160,73 @@ fn order_components_by_allof(schemas: &serde_json::Map<String, J>) -> Vec<String
             None => break,
         }
     }
-    // Cycle remainder: append alphabetically.
-    for n in all_names {
-        if !visited.contains(&n) {
-            ordered.push(n);
+    // Cycle remainder: depth first, targets before the schemas that use them.
+    // The stack is explicit because a chain of schemas can be long.
+    for root in &all_names {
+        if !visited.insert(root.clone()) {
+            continue;
+        }
+        let mut stack = vec![(root, deps[root].iter())];
+        while let Some((name, targets)) = stack.last_mut() {
+            match targets.next() {
+                Some(t) if visited.insert(t.clone()) => stack.push((t, deps[t].iter())),
+                Some(_) => {}
+                None => {
+                    ordered.push(name.to_string());
+                    stack.pop();
+                }
+            }
         }
     }
     ordered
 }
 
-fn collect_allof_ref_targets(value: &J, out: &mut std::collections::BTreeSet<String>) {
+/// Collect the ids of the components that an `allOf` in `value` must merge.
+/// `is_component` is `true` for the component schema itself, and `false` for
+/// a schema in it.
+fn collect_allof_ref_targets(
+    value: &J,
+    index: &refs::RefIndex,
+    is_component: bool,
+    out: &mut std::collections::BTreeSet<String>,
+) {
     let Some(map) = value.as_object() else {
         return;
     };
+    // The parser ignores the keywords beside a `$ref`.
+    if map.contains_key("$ref") {
+        return;
+    }
+    // An inline `allOf` with a single `$ref` stays a reference. It has no merge.
+    if !is_component && normalize::single_ref_part(map).is_some() {
+        return;
+    }
     if let Some(J::Array(parts)) = map.get("allOf") {
-        for part in parts {
-            if let Some(rs) = part
-                .as_object()
-                .and_then(|m| m.get("$ref"))
-                .and_then(|r| r.as_str())
-            {
-                if let Some(name) = rs.strip_prefix("#/components/schemas/") {
-                    out.insert(name.to_string());
+        for raw in parts
+            .iter()
+            .filter_map(|p| p.get("$ref").and_then(J::as_str))
+        {
+            if let refs::RefOutcome::Component(id) = refs::resolve(index, raw) {
+                out.insert(id);
+            }
+        }
+    }
+    for (key, child) in map {
+        match (key.as_str(), child) {
+            ("allOf" | "oneOf" | "anyOf", J::Array(items)) => {
+                for item in items {
+                    collect_allof_ref_targets(item, index, false, out);
                 }
             }
+            ("properties" | "patternProperties", J::Object(members)) => {
+                for member in members.values() {
+                    collect_allof_ref_targets(member, index, false, out);
+                }
+            }
+            ("items" | "additionalProperties" | "propertyNames" | "contentSchema", _) => {
+                collect_allof_ref_targets(child, index, false, out);
+            }
+            _ => {}
         }
     }
 }

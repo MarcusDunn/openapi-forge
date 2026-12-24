@@ -8,6 +8,24 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+### Fixed — an `allOf` with a `$ref` lost members without a diagnostic (#221)
+
+A property with an `allOf` could disappear from its object, or lose the
+members of a `$ref` part. The cause was a target that the parser had not
+walked yet.
+
+- The parser now walks the targets of an `allOf` in a nested schema first. It
+  did this only for the `allOf` of a component. References with an escaped
+  name (`#/components/schemas/a~1b`) are now ordered too.
+- An inline `allOf` with one `$ref` and only annotations beside it is now that
+  reference. The property keeps the named type, and the target can be an enum
+  or another non-object type. Before, the parser made a copy of the object
+  (for example `Holder_property_b`), so generated type names can change.
+- A part that is not available to merge now gives
+  `parser/E-COMPOSITION-ALLOF`. This includes an `allOf` that must merge a
+  schema that contains it. The parser accepted such a document before and
+  dropped the members.
+
 ## [1.0.5] - 2026-12-23
 
 ### Added — a plain JSON Schema document as input (#212) [BREAKING]

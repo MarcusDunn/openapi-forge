@@ -89,8 +89,14 @@ support below applies. The differences are:
   `ObjectType`. Property union (last-write-wins + `parser/W-ALLOF-CONFLICT`
   on type conflicts), `required` union, most-restrictive `additionalProperties`
   / `min*` / `max*` constraints. Walks component schemas in dependency
-  order so allOf-by-$ref always sees a populated target. **Object only:**
-  non-object parts emit `parser/E-COMPOSITION-ALLOF`.
+  order so allOf-by-$ref always sees a populated target, also for an `allOf`
+  in a nested schema. **Object only:** non-object parts emit
+  `parser/E-COMPOSITION-ALLOF`. An `allOf` that must merge a schema that
+  contains it emits the same error.
+- **Inline `allOf` with one `$ref`** and only annotations beside it — stays a
+  reference to the named type, which can have any shape. `nullable: true`
+  gives a union of the reference and null. On a property, the annotations go
+  to the property.
 - **`oneOf` with `discriminator`** — produces `UnionType { kind: OneOf,
   discriminator }`. Reads `discriminator.mapping`; falls back to the short
   schema name for variants without an explicit tag. Mappings whose target
@@ -313,6 +319,7 @@ support below applies. The differences are:
 | ---------------------------------------- | ------------------------------------------ |
 | `not`                                    | `parser/E-COMPOSITION-NOT`                 |
 | `allOf` of non-object parts              | `parser/E-COMPOSITION-ALLOF`               |
+| `allOf` that merges a schema that contains it | `parser/E-COMPOSITION-ALLOF`          |
 | `securityScheme` `oauth2` flow with no `authorizationCode` and missing `authorizationUrl` / `tokenUrl` | `parser/E-OAUTH2-MISSING-URL` |
 | URL `$ref` (`http://`, `https://`)       | `parser/E-EXTERNAL-REF`                    |
 | External `$ref` outside spec dir         | `parser/E-EXTERNAL-REF`                    |
