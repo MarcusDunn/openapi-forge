@@ -8,6 +8,8 @@ Pre-1.0, the IR is unstable. Every release that touches the IR carries an
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-24
+
 ### Fixed — an `allOf` with a `$ref` lost members without a diagnostic (#221)
 
 A property with an `allOf` could disappear from its object, or lose the
