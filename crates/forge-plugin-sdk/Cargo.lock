@@ -53,7 +53,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "forge-ir"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "indexmap",
  "serde",
@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "forge-plugin-sdk"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "forge-ir",
  "serde",
