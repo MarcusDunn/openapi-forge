@@ -72,7 +72,7 @@ jsonschema = { version = "0.67.0", default-features = false }
 
 # WASM toolchain
 wasmtime = { version = "51", default-features = false, features = ["component-model", "cranelift", "runtime", "std", "addr2line", "demangle", "parallel-compilation", "cache"] }
-wasmtime-wasi = "51"
+wasmtime-wasi = "52"
 wit-bindgen = "0.36"
 wit-bindgen-rt = "0.36"
 
